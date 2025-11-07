@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>McKinsey Ecosystem Solver - Simple</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 40px;
+        }
+        
+        .small-input {
+            width: 80px;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .score-display {
+            font-size: 3em;
+            font-weight: 700;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .simulation-step {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+        
+        .step-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .survival-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .survival-card {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .survival-card.alive {
+            background: #d4edda;
+            border: 3px solid #28a745;
+            color: #155724;
+        }
+        
+        .survival-card.dead {
+            background: #f8d7da;
+            border: 3px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .card-name {
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        
+        .card-detail {
+            font-size: 0.9em;
+            font-weight: normal;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #856404;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌿 Ecosystem Solver</h1>
+        <p class="subtitle">Enter your 3 producers + up to 10 animals, then solve!</p>
+        
+        <!-- PRODUCERS SECTION -->
+        <div class="section">
+            <h2 class="section-title">🌱 Producers (3 required)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 25%">Name</th>
+                        <th style="width: 15%">Calories Provided</th>
+                        <th style="width: 60%">Eaten By (comma-separated animals)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="text" id="p1-name" placeholder="e.g., Rhododendron"></td>
+                        <td><input type="number" id="p1-cal" placeholder="5250"></td>
+                        <td><input type="text" id="p1-eaten" placeholder="European Hare, Racoon Dog"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" id="p2-name" placeholder="e.g., Mountain Ash"></td>
+                        <td><input type="number" id="p2-cal" placeholder="4300"></td>
+                        <td><input type="text" id="p2-eaten" placeholder="Wood Mouse, European Hare"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" id="p3-name" placeholder="e.g., Common Juniper"></td>
+                        <td><input type="number" id="p3-cal" placeholder="4250"></td>
+                        <td><input type="text" id="p3-eaten" placeholder="Otter, Wood Mouse"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- ANIMALS SECTION -->
+        <div class="section">
+            <h2 class="section-title">🦁 Animals (up to 10)</h2>
+            <div class="note">
+                <strong>Tip:</strong> Only add animals that fit your producer group's environmental ranges (temp, elevation, etc.)
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 20%">Name</th>
+                        <th style="width: 12%">Cal Needed</th>
+                        <th style="width: 12%">Cal Provided</th>
+                        <th style="width: 28%">Food Sources</th>
+                        <th style="width: 28%">Eaten By</th>
+                    </tr>
+                </thead>
+                <tbody id="animal-rows">
+                    <tr>
+                        <td><input type="text" class="animal-name" placeholder="e.g., European Hare"></td>
+                        <td><input type="number" class="animal-needed" placeholder="4000"></td>
+                        <td><input type="number" class="animal-provided" placeholder="3250"></td>
+                        <td><textarea class="animal-food" placeholder="Rhododendron, Mountain Ash"></textarea></td>
+                        <td><input type="text" class="animal-eaten" placeholder="Eurasian Lynx"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="animal-name" placeholder="e.g., Wood Mouse"></td>
+                        <td><input type="number" class="animal-needed" placeholder="3650"></td>
+                        <td><input type="number" class="animal-provided" placeholder="1850"></td>
+                        <td><textarea class="animal-food" placeholder="Common Juniper, Mountain Ash"></textarea></td>
+                        <td><input type="text" class="animal-eaten" placeholder="Eurasian Lynx, Buzzard"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="animal-name"></td>
+                        <td><input type="number" class="animal-needed"></td>
+                        <td><input type="number" class="animal-provided"></td>
+                        <td><textarea class="animal-food"></textarea></td>
+                        <td><input type="text" class="animal-eaten"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="animal-name"></td>
+                        <td><input type="number" class="animal-needed"></td>
+                        <td><input type="number" class="animal-provided"></td>
+                        <td><textarea class="animal-food"></textarea></td>
+                        <td><input type="text" class="animal-eaten"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="animal-name"></td>
+                        <td><input type="number" class="animal-needed"></td>
+                        <td><input type="number" class="animal-provided"></td>
+                        <td><textarea class="animal-food"></textarea></td>
+                        <td><input type="text" class="animal-eaten"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="animal-name"></td>
+                        <td><input type="number" class="animal-needed"></td>
+                        <td><input type="number" class="animal-provided"></td>
+                        <td><textarea class="animal-food"></textarea></td>
+                        <td><input type="text" class="animal-eaten"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="animal-name"></td>
+                        <td><input type="number" class="animal-needed"></td>
+                        <td><input type="number" class="animal-provided"></td>
+                        <td><textarea class="animal-food"></textarea></td>
+                        <td><input type="text" class="animal-eaten"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="animal-name"></td>
+                        <td><input type="number" class="animal-needed"></td>
+                        <td><input type="number" class="animal-provided"></td>
+                        <td><textarea class="animal-food"></textarea></td>
+                        <td><input type="text" class="animal-eaten"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="animal-name"></td>
+                        <td><input type="number" class="animal-needed"></td>
+                        <td><input type="number" class="animal-provided"></td>
+                        <td><textarea class="animal-food"></textarea></td>
+                        <td><input type="text" class="animal-eaten"></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="animal-name"></td>
+                        <td><input type="number" class="animal-needed"></td>
+                        <td><input type="number" class="animal-provided"></td>
+                        <td><textarea class="animal-food"></textarea></td>
+                        <td><input type="text" class="animal-eaten"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- SOLVE BUTTON -->
+        <button onclick="solveEcosystem()">🧮 SOLVE ECOSYSTEM</button>
+        
+        <!-- RESULTS -->
+        <div id="results" class="hidden"></div>
+    </div>
+
+    <script>
+        function solveEcosystem() {
+            // Get producers
+            const producers = [];
+            for (let i = 1; i <= 3; i++) {
+                const name = document.getElementById(`p${i}-name`).value.trim();
+                const cal = parseInt(document.getElementById(`p${i}-cal`).value);
+                
+                if (name && cal) {
+                    producers.push({
+                        name,
+                        caloriesProvided: cal,
+                        caloriesNeeded: 0,
+                        foodSources: [],
+                        type: 'producer'
+                    });
+                }
+            }
+            
+            if (producers.length !== 3) {
+                alert('Please enter all 3 producers');
+                return;
+            }
+            
+            // Get animals
+            const animals = [];
+            const animalNames = document.querySelectorAll('.animal-name');
+            const animalNeeded = document.querySelectorAll('.animal-needed');
+            const animalProvided = document.querySelectorAll('.animal-provided');
+            const animalFood = document.querySelectorAll('.animal-food');
+            
+            for (let i = 0; i < animalNames.length; i++) {
+                const name = animalNames[i].value.trim();
+                const needed = parseInt(animalNeeded[i].value);
+                const provided = parseInt(animalProvided[i].value);
+                const food = animalFood[i].value.trim();
+                
+                if (name && needed && provided && food) {
+                    animals.push({
+                        name,
+                        caloriesNeeded: needed,
+                        caloriesProvided: provided,
+                        foodSources: food.split(',').map(s => s.trim()).filter(s => s),
+                        type: 'animal'
+                    });
+                }
+            }
+            
+            if (animals.length === 0) {
+                alert('Please enter at least one animal');
+                return;
+            }
+            
+            // Find best combination with iterative removal
+            let bestResult = null;
+            let bestCombination = null;
+            
+            // Try all possible combinations of animals
+            const maxSize = Math.min(animals.length, 5); // 3 producers + up to 5 animals = 8 max
+            
+            for (let size = maxSize; size >= 1; size--) {
+                const combinations = getCombinations(animals, size);
+                
+                for (let combo of combinations) {
+                    let ecosystem = [...producers, ...combo];
+                    
+                    // Iteratively remove problematic animals
+                    let improved = true;
+                    const maxIterations = 10; // Prevent infinite loops
+                    let iterations = 0;
+                    
+                    while (improved && ecosystem.filter(s => s.type === 'animal').length > 0 && iterations < maxIterations) {
+                        improved = false;
+                        iterations++;
+                        const result = simulateEcosystem(ecosystem);
+                        
+                        // Find animals that die despite consuming food
+                        const problematicAnimals = result.checkResults.filter(r => 
+                            r.type === 'animal' && 
+                            !r.survives && 
+                            r.reason.includes('Still needs')
+                        );
+                        
+                        if (problematicAnimals.length > 0) {
+                            // Remove the first problematic animal
+                            const toRemove = problematicAnimals[0].name;
+                            ecosystem = ecosystem.filter(s => s.name !== toRemove);
+                            improved = true;
+                        }
+                    }
+                    
+                    // Now check final result
+                    const result = simulateEcosystem(ecosystem);
+                    
+                    if (!bestResult || result.score > bestResult.score || 
+                        (result.score === bestResult.score && ecosystem.length > bestCombination.length)) {
+                        bestResult = result;
+                        bestCombination = ecosystem;
+                    }
+                    
+                    // If we found perfect solution with 8 species, stop
+                    if (result.score === ecosystem.length && ecosystem.length === 8) {
+                        displayResults(bestResult, bestCombination);
+                        return;
+                    }
+                }
+            }
+            
+            if (bestResult) {
+                displayResults(bestResult, bestCombination);
+            } else {
+                alert('Could not find a viable ecosystem');
+            }
+        }
+        
+        function getCombinations(arr, size) {
+            if (size > arr.length || size <= 0) return [];
+            if (size === arr.length) return [arr];
+            if (size === 1) return arr.map(el => [el]);
+            
+            const combinations = [];
+            
+            function combine(start, combo) {
+                if (combo.length === size) {
+                    combinations.push([...combo]);
+                    return;
+                }
+                for (let i = start; i < arr.length; i++) {
+                    combine(i + 1, [...combo, arr[i]]);
+                }
+            }
+            
+            combine(0, []);
+            return combinations;
+        }
+        
+        function simulateEcosystem(speciesList) {
+            // Create deep copy with current state
+            const ecosystem = speciesList.map(s => ({
+                ...s,
+                initialCaloriesProvided: s.caloriesProvided,
+                currentCaloriesProvided: s.caloriesProvided,
+                currentCaloriesNeeded: s.caloriesNeeded
+            }));
+            
+            const steps = [];
+            
+            // EATING PHASE: Sort by Calories Provided (highest first)
+            // Producers don't eat, animals eat in order
+            const animals = ecosystem.filter(s => s.type === 'animal');
+            const eatingOrder = [...animals].sort((a, b) => b.initialCaloriesProvided - a.initialCaloriesProvided);
+            
+            for (let eater of eatingOrder) {
+                let caloriesNeeded = eater.currentCaloriesNeeded;
+                const eatLog = [];
+                
+                eatLog.push(`🍽️ ${eater.name} (${eater.initialCaloriesProvided} cal provided) needs ${caloriesNeeded} cal`);
+                
+                while (caloriesNeeded > 0.1 && eater.foodSources.length > 0) {
+                    // Find available food sources
+                    const availableFood = eater.foodSources
+                        .map(fname => ecosystem.find(s => s.name === fname))
+                        .filter(s => s && s.currentCaloriesProvided > 0);
+                    
+                    if (availableFood.length === 0) {
+                        eatLog.push(`❌ No food available - STARVES (needs ${Math.round(caloriesNeeded)} more)`);
+                        break;
+                    }
+                    
+                    // Find food with highest current calories
+                    const maxCal = Math.max(...availableFood.map(f => f.currentCaloriesProvided));
+                    const topFoods = availableFood.filter(f => f.currentCaloriesProvided === maxCal);
+                    
+                    // If tie, eat equally from all
+                    const caloriesPerSource = caloriesNeeded / topFoods.length;
+                    
+                    for (let food of topFoods) {
+                        const consumed = Math.min(caloriesPerSource, food.currentCaloriesProvided);
+                        food.currentCaloriesProvided -= consumed;
+                        caloriesNeeded -= consumed;
+                        eatLog.push(`  → Eats ${Math.round(consumed)} cal from ${food.name} (now has ${Math.round(food.currentCaloriesProvided)} remaining)`);
+                    }
+                }
+                
+                if (caloriesNeeded <= 0.1) {
+                    eater.currentCaloriesNeeded = 0;
+                    eatLog.push(`✅ Fully fed`);
+                } else {
+                    eatLog.push(`❌ DIES - still needs ${Math.round(caloriesNeeded)} cal`);
+                }
+                
+                steps.push({
+                    species: eater.name,
+                    provided: eater.initialCaloriesProvided,
+                    needed: eater.caloriesNeeded,
+                    messages: eatLog
+                });
+            }
+            
+            // CHECK PHASE: Verify sustainability
+            const checkResults = [];
+            
+            for (let species of ecosystem) {
+                const caloriesNeededMet = species.currentCaloriesNeeded === 0;
+                const caloriesProvidedRemaining = species.currentCaloriesProvided > 0;
+                const survives = caloriesNeededMet && caloriesProvidedRemaining;
+                
+                let status = survives ? '✅ SURVIVES' : '❌ DIES';
+                let reason = '';
+                
+                if (!caloriesNeededMet) {
+                    reason = `Still needs ${Math.round(species.currentCaloriesNeeded)} cal`;
+                }
+                if (!caloriesProvidedRemaining) {
+                    reason += (reason ? ' & ' : '') + 'Fully consumed (0 cal remaining)';
+                }
+                
+                checkResults.push({
+                    name: species.name,
+                    type: species.type,
+                    initialProvided: species.initialCaloriesProvided,
+                    currentProvided: Math.round(species.currentCaloriesProvided),
+                    needed: species.caloriesNeeded,
+                    currentNeeded: Math.round(species.currentCaloriesNeeded),
+                    survives,
+                    status,
+                    reason
+                });
+            }
+            
+            const survivors = checkResults.filter(r => r.survives);
+            
+            return {
+                ecosystem,
+                steps,
+                checkResults,
+                survivors,
+                score: survivors.length
+            };
+        }
+        
+        function displayResults(result, combination) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.remove('hidden');
+            
+            const totalSpecies = combination.length;
+            const survivalRate = ((result.score / totalSpecies) * 100).toFixed(0);
+            
+            // Check if any animals were removed
+            const allAnimalsCount = document.querySelectorAll('.animal-name').length;
+            let inputAnimals = 0;
+            document.querySelectorAll('.animal-name').forEach(input => {
+                if (input.value.trim()) inputAnimals++;
+            });
+            const removedCount = inputAnimals - combination.filter(s => s.type === 'animal').length;
+            
+            let html = `
+                <div class="score-display">
+                    ${result.score === totalSpecies ? '🎉' : '⚠️'} ${result.score} / ${totalSpecies} SURVIVE (${survivalRate}%)
+                </div>
+            `;
+            
+            if (removedCount > 0) {
+                html += `
+                    <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-bottom: 20px; border-radius: 4px;">
+                        <strong>⚠️ ${removedCount} animal(s) were removed</strong> because they would consume all available food and still die, wasting resources.
+                    </div>
+                `;
+            }
+            
+            html += `
+                <div class="section">
+                    <h2 class="section-title">🌟 Selected Species (${combination.length} total)</h2>
+                    <div class="survival-grid">
+                        ${combination.map(s => `
+                            <div style="background: #e3f2fd; padding: 12px; border-radius: 8px; border: 2px solid #2196f3;">
+                                <div style="font-weight: 700; color: #1976d2;">${s.name}</div>
+                                <div style="font-size: 0.9em; color: #666;">
+                                    ${s.type === 'producer' ? `Provides: ${s.caloriesProvided} cal` : `Needs: ${s.caloriesNeeded} | Provides: ${s.caloriesProvided} cal`}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title">🍽️ EATING PHASE (by Calories Provided, highest first)</h2>
+                    ${result.steps.map((step, i) => `
+                        <div class="simulation-step">
+                            <div class="step-title">Step ${i + 1}: ${step.species} (${step.provided} cal provided, needs ${step.needed} cal)</div>
+                            ${step.messages.map(m => `<div style="margin: 4px 0; padding-left: 10px;">${m}</div>`).join('')}
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title">✅ CHECK PHASE - Final Sustainability</h2>
+                    <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-bottom: 20px; border-radius: 4px;">
+                        <strong>Survival Rule:</strong> Each species must have:<br>
+                        • Calories Needed = 0 (fully fed) AND<br>
+                        • Calories Provided > 0 (not fully consumed)
+                    </div>
+                    <div class="survival-grid">
+                        ${result.checkResults.map(r => `
+                            <div class="survival-card ${r.survives ? 'alive' : 'dead'}">
+                                <div class="card-name">${r.name}</div>
+                                <div class="card-detail" style="font-size: 0.85em; margin: 8px 0;">
+                                    <div><strong>Provided:</strong> ${r.initialProvided} → ${r.currentProvided}</div>
+                                    ${r.type === 'animal' ? `<div><strong>Needed:</strong> ${r.needed} → ${r.currentNeeded}</div>` : ''}
+                                </div>
+                                <div style="margin-top: 8px; font-size: 1.1em; font-weight: 700;">${r.status}</div>
+                                ${r.reason ? `<div style="font-size: 0.85em; margin-top: 5px; font-weight: normal;">${r.reason}</div>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            resultsDiv.innerHTML = html;
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
